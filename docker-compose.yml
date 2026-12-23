@@ -1,0 +1,49 @@
+# The whole app as three services: Postgres, the API, and nginx serving the
+# front-end and proxying /api to the API. Settings come from .env (see README).
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: oral
+      POSTGRES_USER: oral
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-oral}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U oral -d oral"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # These override anything in .env: inside Compose the database is always the db service.
+      DATABASE_URL: postgresql+psycopg://oral:${POSTGRES_PASSWORD:-oral}@db:5432/oral
+      DATA_DIR: /data
+    # Lets the API reach a speech-to-text server on the host (./app.sh with LOCAL_STT=1).
+    # Docker Desktop provides this name already; this adds it on Linux too.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - recordings:/data
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      - backend
+
+volumes:
+  db-data:
+  recordings:

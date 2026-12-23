@@ -1,0 +1,14 @@
+.env
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+backend/data/
+
+# Local speech-to-text server: venv, logs, recordings, pid files (see app.sh).
+/stt/
+/.run/

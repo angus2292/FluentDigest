@@ -1,0 +1,1160 @@
+:root {
+  color-scheme: light;
+  --page: #ffffff;
+  --sheet: #ffffff;
+  --tint: #f2f2f2;
+  --ink: #171717;
+  --pencil: #6b6b6b;
+  --rule: #e0e0e0;
+  --record: #d42c3a;
+  --on-ink: #ffffff;
+  --series: #3a56d4;
+
+  --sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --serif: 'Literata Variable', Georgia, serif;
+  --radius: 6px;
+
+  font-family: var(--sans);
+  font-size: 106.25%;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--page);
+}
+
+/* Dark follows the system unless the viewer picked light; an explicit pick wins either way. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --page: #121212;
+    --sheet: #121212;
+    --tint: #232323;
+    --ink: #ededed;
+    --pencil: #a3a3a3;
+    --rule: #333333;
+    --record: #ff6b76;
+    --on-ink: #121212;
+    --series: #6079f0;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #121212;
+  --sheet: #121212;
+  --tint: #232323;
+  --ink: #ededed;
+  --pencil: #a3a3a3;
+  --rule: #333333;
+  --record: #ff6b76;
+  --on-ink: #121212;
+  --series: #6079f0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Layout */
+
+.app {
+  max-width: 58rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 4rem;
+}
+
+/* Practice screens fit the window: the sheet never runs off the bottom, its
+   content scrolls inside it, and the actions stay in view. */
+.app-fit {
+  display: flex;
+  flex-direction: column;
+  /* vh first for browsers without dvh. */
+  height: 100vh;
+  height: 100dvh;
+  /* Below this the content area would be a sliver, so the page scrolls instead. */
+  min-height: 30rem;
+  padding-bottom: clamp(1rem, 4vh, 2.5rem);
+}
+
+.app-fit main,
+.app-fit .fit-wrap,
+.app-fit .sheet {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.app-fit main {
+  flex: 1 1 auto;
+}
+
+.app-fit .sheet {
+  max-height: 100%;
+  /* Shorter windows give up vertical padding before they give up content. */
+  padding-block: clamp(1rem, 3vh, 2.5rem);
+}
+
+.app-fit .sheet > * {
+  flex: none;
+}
+
+.app-fit .sheet > .sheet-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  /* Push the scrollbar out to the sheet's edge. */
+  margin-right: calc(-1 * var(--sheet-pad));
+  padding-right: var(--sheet-pad);
+}
+
+.app-wide {
+  max-width: 64rem;
+}
+
+/* Feedback has a column of answer tabs beside the answer, so it needs more room. */
+.app-feedback {
+  max-width: 72rem;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  margin-bottom: 1rem;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+button.icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+}
+
+.topbar button,
+.brand {
+  white-space: nowrap;
+}
+
+.brand {
+  font-family: var(--serif);
+  font-weight: 650;
+  font-size: 1.2rem;
+  letter-spacing: -0.01em;
+}
+
+.sheet {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  --sheet-pad: clamp(1.25rem, 4vw, 2.5rem);
+  padding: var(--sheet-pad);
+}
+
+.sheet-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 1.5rem;
+}
+
+.app-fit .sheet-foot {
+  margin-top: 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.sheet-foot .muted {
+  margin: 0;
+  flex: 1 1 14rem;
+}
+
+/* Type */
+
+h1 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(1.6rem, 4vw, 2.1rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin: 0 0 0.75rem;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0;
+}
+
+h3 {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin: 1.25rem 0 0.25rem;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.15em;
+}
+
+.muted {
+  color: var(--pencil);
+  font-size: 0.9rem;
+}
+
+.lede {
+  max-width: 70ch;
+  margin-bottom: 0;
+  color: var(--pencil);
+}
+
+.error {
+  color: var(--record);
+  margin: 1rem 0 0;
+}
+
+.banner {
+  border: 1px dashed var(--pencil);
+  border-radius: 3px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
+  color: var(--pencil);
+}
+
+/* Controls */
+
+button,
+select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1px solid var(--pencil);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.9rem;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+select:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--series);
+  outline-offset: 2px;
+}
+
+button.brand,
+button.link {
+  background: none;
+  border: none;
+  padding: 0;
+  border-radius: 2px;
+}
+
+button.link {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  text-align: left;
+}
+
+button.primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
+  font-weight: 700;
+  padding: 0.7rem 1.4rem;
+}
+
+button.danger {
+  background: var(--record);
+  border-color: var(--record);
+  color: var(--on-ink);
+  font-weight: 700;
+}
+
+button.danger-link {
+  color: var(--record);
+  font-size: 0.9rem;
+  /* Tall enough to tap. */
+  padding: 0.3rem 0;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+select {
+  min-width: 10rem;
+  font-weight: 400;
+}
+
+/* Practice steps */
+
+.stages {
+  list-style: none;
+  display: flex;
+  gap: 1.5rem;
+  padding: 0;
+  margin: 0 0 1.5rem;
+  border-bottom: 1px solid var(--rule);
+  color: var(--pencil);
+  font-size: 0.95rem;
+}
+
+.stages li {
+  padding-bottom: 0.5rem;
+  margin-bottom: -1px;
+  border-bottom: 3px solid transparent;
+}
+
+.stages li[aria-current] {
+  color: var(--ink);
+  font-weight: 700;
+  border-bottom-color: var(--ink);
+}
+
+/* Article */
+
+.passage {
+  max-width: 42rem;
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  line-height: 1.7;
+}
+
+.passage h2 {
+  font-family: var(--serif);
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.passage .byline {
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--pencil);
+  margin-bottom: 1.5rem;
+}
+
+.passage p:last-child {
+  margin-bottom: 0;
+}
+
+/* Recorder */
+
+.speed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  color: var(--pencil);
+}
+
+.speed span {
+  margin-right: 0.4rem;
+}
+
+.speed button {
+  padding: 0.3rem 0.7rem;
+  font-size: 0.9rem;
+}
+
+.speed button[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
+  font-weight: 700;
+}
+
+.tracks {
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem 0 0;
+  border-top: 2px solid var(--ink);
+}
+
+.track:last-child {
+  border-bottom: none;
+}
+
+.track {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.track-name p {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  color: var(--pencil);
+}
+
+.track-signal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9rem;
+  gap: 1rem;
+  align-items: center;
+}
+
+.track-status {
+  font-size: 0.9rem;
+  color: var(--pencil);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.track-recording .track-status {
+  color: var(--record);
+  font-weight: 700;
+}
+
+.track-controls {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.track-warning {
+  grid-column: 1 / -1;
+  padding: 0.6rem 0.9rem;
+  border-left: 3px solid var(--record);
+  background: var(--tint);
+  font-size: 0.9rem;
+}
+
+.track-warning p {
+  margin: 0;
+}
+
+.track-warning blockquote {
+  margin: 0.4rem 0;
+  font-family: var(--serif);
+  overflow-wrap: anywhere;
+}
+
+.recording-tip {
+  max-width: 70ch;
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+  color: var(--pencil);
+}
+
+.names-hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+  color: var(--pencil);
+}
+
+.names-hint strong {
+  color: var(--ink);
+}
+
+/* With room to spare, each track is a single row so all four fit without scrolling. */
+@media (min-width: 60rem) {
+  .track {
+    grid-template-columns: 9rem minmax(0, 1fr) auto;
+    padding: 0.7rem 0;
+  }
+
+  .track-signal {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .track-controls {
+    grid-column: 3;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    min-width: 22.5rem;
+  }
+}
+
+.wave {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 2.75rem;
+}
+
+.wave span {
+  flex: 1 1 0;
+  max-width: 6px;
+  min-height: 3px;
+  background: var(--ink);
+  border-radius: 1px;
+}
+
+.wave-live {
+  justify-content: flex-end;
+}
+
+.wave-live span {
+  background: var(--record);
+}
+
+.wave-empty {
+  background: linear-gradient(var(--rule), var(--rule)) center / 100% 1px no-repeat;
+}
+
+button.record::before {
+  content: '';
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.5em;
+  border-radius: 50%;
+  background: var(--record);
+}
+
+button.record-on {
+  background: var(--record);
+  border-color: var(--record);
+  color: var(--on-ink);
+  font-weight: 700;
+}
+
+button.record-on::before {
+  border-radius: 1px;
+  background: var(--on-ink);
+}
+
+/* Feedback */
+
+.results {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+  margin-top: 0.75rem;
+}
+
+/* On wide screens the slip stays put and only the answer scrolls. */
+@media (min-width: 44.01rem) {
+  .app-fit .sheet > .feedback-body {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .feedback-body > h1 {
+    flex: none;
+  }
+
+  .feedback-body > .results {
+    flex: 0 1 auto;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .feedback-body .slip,
+  .feedback-body .answer {
+    max-height: 100%;
+    overflow-y: auto;
+  }
+
+  .feedback-body .answer {
+    padding-right: 0.5rem;
+  }
+}
+
+.overall {
+  margin: 0 0 0.25rem;
+  color: var(--pencil);
+  line-height: 1.2;
+}
+
+.overall strong {
+  font-family: var(--serif);
+  font-size: 2.5rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.overall-advice {
+  font-size: 0.95rem;
+  margin-bottom: 0.75rem;
+}
+
+.slip-tabs {
+  display: flex;
+  flex-direction: column;
+  border-top: 2px solid var(--ink);
+}
+
+.slip-tabs button {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.4rem 0.75rem;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  text-align: left;
+}
+
+.slip-tabs button:last-child {
+  border-bottom: none;
+}
+
+.slip-tabs button:hover {
+  background: var(--tint);
+}
+
+.slip-tabs button[aria-selected='true'] {
+  background: var(--tint);
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+
+.slip-tabs button:focus-visible {
+  outline-offset: -3px;
+}
+
+.slip-score {
+  font-variant-numeric: tabular-nums;
+}
+
+.answer:focus-visible {
+  outline: 3px solid var(--series);
+  outline-offset: 6px;
+}
+
+.prompt {
+  max-width: 60ch;
+  margin: 0.25rem 0 1.25rem;
+  color: var(--pencil);
+}
+
+.verdict {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem 2rem;
+  align-items: start;
+}
+
+/* The answer column decides the layout, not the window: with too little room beside the
+   transcript, the scores go below it instead of squeezing it. */
+.answer {
+  container-type: inline-size;
+}
+
+@container (max-width: 36rem) {
+  .verdict {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.verdict h3 {
+  margin-top: 0;
+}
+
+.playback {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  height: 2.25rem;
+  margin-bottom: 0.75rem;
+}
+
+/* A demonstration is set like speech: the reading face, marked off by a rule. */
+.demonstration {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  line-height: 1.65;
+  border-left: 3px solid var(--ink);
+  padding-left: 1rem;
+}
+
+.scores {
+  margin: 0;
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+}
+
+.scores div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.scores dt {
+  color: var(--pencil);
+}
+
+.scores dd {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.pips {
+  display: flex;
+  gap: 3px;
+}
+
+.pip {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--pencil);
+}
+
+.pip-on {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.agent-parts {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 44rem;
+  margin-top: 1.5rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--rule);
+}
+
+.agent-parts p:last-child {
+  margin-bottom: 0;
+}
+
+blockquote {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+.advice {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.key-points {
+  margin: 0;
+  padding-left: 1.1rem;
+  line-height: 1.8;
+}
+
+/* Dialog */
+
+dialog.confirm {
+  max-width: 26rem;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1px solid var(--pencil);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+
+dialog.confirm::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+
+dialog.confirm p {
+  margin: 0.5rem 0 0;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+/* Dashboard */
+
+.dashboard {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.dashboard > * {
+  min-width: 0;
+}
+
+.start {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.5rem 3rem;
+  align-items: end;
+}
+
+.start-intro p {
+  max-width: 44ch;
+  margin: 0;
+  color: var(--pencil);
+}
+
+.start-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+}
+
+.start .error {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+
+.stat {
+  padding: 1rem 1rem 1rem 0;
+}
+
+.stat + .stat {
+  padding-left: 1rem;
+  border-left: 1px solid var(--rule);
+}
+
+.stat dt {
+  font-size: 0.9rem;
+  color: var(--pencil);
+}
+
+.stat dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+}
+
+.stat-value {
+  font-family: var(--serif);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.stat-note {
+  font-size: 0.85rem;
+  color: var(--pencil);
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 2.5rem;
+}
+
+.panel > .muted {
+  margin: 0.25rem 0 1rem;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.chart {
+  position: relative;
+}
+
+.chart svg {
+  display: block;
+  touch-action: pan-y;
+}
+
+.chart .grid {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+.chart .crosshair {
+  stroke: var(--pencil);
+  stroke-width: 1;
+}
+
+.chart .axis {
+  fill: var(--pencil);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart .value-label {
+  fill: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.series-line {
+  fill: none;
+  stroke: var(--series);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.series-dot {
+  fill: var(--series);
+  stroke: var(--page);
+  stroke-width: 2;
+}
+
+.tooltip {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 12px));
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  max-width: 180px;
+  padding: 0.4rem 0.6rem;
+  background: var(--sheet);
+  border: 1px solid var(--pencil);
+  border-radius: var(--radius);
+  font-size: 0.8rem;
+  color: var(--pencil);
+  pointer-events: none;
+}
+
+.tooltip strong {
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+.bars {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: 7rem 1fr 2rem;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.bar-track {
+  display: block;
+  border-left: 1px solid var(--pencil);
+}
+
+.bar {
+  display: block;
+  height: 14px;
+  min-width: 2px;
+  background: var(--series);
+  border-radius: 0 4px 4px 0;
+}
+
+.bars li:hover .bar {
+  filter: brightness(1.15);
+}
+
+.bar-value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.7rem 1rem 0.7rem 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+th {
+  color: var(--pencil);
+  font-weight: 400;
+  font-size: 0.9rem;
+}
+
+th:last-child,
+td:last-child {
+  padding-right: 0;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.pager {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.pager .muted:first-child {
+  margin-right: auto;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 44rem) {
+  .start,
+  .charts,
+  .results,
+  .verdict {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .results {
+    gap: 1.5rem;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stat:nth-child(3) {
+    padding-left: 0;
+    border-left: none;
+  }
+
+  .stat:nth-child(n + 3) {
+    border-top: 1px solid var(--rule);
+  }
+
+  .track {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .track-controls {
+    grid-column: 1;
+  }
+
+  .track-signal {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  /* Smaller buttons so a track's three controls share one row on most phones. */
+  .track-controls {
+    gap: 0.35rem;
+  }
+
+  .track-controls button {
+    flex: 1 1 auto;
+    padding: 0.5rem 0.4rem;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  /* Title and buttons stay on one line beside each other. */
+  .brand {
+    font-size: 1rem;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar button:not(.brand):not(.icon) {
+    padding: 0.45rem 0.7rem;
+  }
+
+  /* On a phone the card's fixed parts stay small so the content gets the height. */
+  .topbar {
+    margin-bottom: 0.5rem;
+  }
+
+  .stages {
+    margin-bottom: 1rem;
+  }
+
+  .app-fit .sheet-foot {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+  }
+
+  .app-fit .sheet-foot button {
+    padding: 0.6rem 0.8rem;
+    white-space: nowrap;
+  }
+
+  .app-fit .sheet-foot .muted {
+    display: none;
+  }
+}
